@@ -11,6 +11,7 @@ TEXT_COLOR = (255, 255, 255)
 GAME_OVER_COLOR = (255, 90, 90)
 
 # ---------- Картинки ----------
+ASSETS_DIR = "assets"
 TOWER_IMAGE = "tower.png"
 BULLET_IMAGE = "bullet.png"
 TANK_COLORS = ["red", "blue", "green", "yellow"]
