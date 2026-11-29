@@ -38,7 +38,7 @@ tank_frames = {
     color: [load_image(f"{color}_tank1.png", TANK_SIZE),
             load_image(f"{color}_tank2.png", TANK_SIZE)]
     for color in TANK_COLORS
-
+}
 
 class Tank:
     def __init__(self):
