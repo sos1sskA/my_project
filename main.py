@@ -38,3 +38,31 @@ tank_frames = {
     color: [load_image(f"{color}_tank1.png", TANK_SIZE),
             load_image(f"{color}_tank2.png", TANK_SIZE)]
     for color in TANK_COLORS
+
+
+class Tank:
+    def __init__(self):
+        angle = random.uniform(0, 2 * math.pi)
+        radius = 1100
+        self.pos = CENTER + pygame.Vector2(math.cos(angle), math.sin(angle)) * radius
+        speed = random.uniform(100, 150)
+        self.vel = (CENTER - self.pos).normalize() * speed
+
+        # выбор цвета танка и направление к башне
+        deg = math.degrees(angle) + 180
+        color = random.choice(TANK_COLORS)
+        self.frames = [pygame.transform.rotate(f, -deg) for f in tank_frames[color]]
+
+        self.frame_index = 0
+        self.anim_timer = random.uniform(0, ANIM_DELAY)  # чтобы танки не мигали синхронно
+
+    def update(self, dt):
+        self.pos += self.vel * dt
+        self.anim_timer += dt
+        if self.anim_timer >= ANIM_DELAY:
+            self.anim_timer -= ANIM_DELAY
+            self.frame_index = (self.frame_index + 1) % len(self.frames)
+
+    def draw(self, surf):
+        image = self.frames[self.frame_index]
+        surf.blit(image, image.get_rect(center=self.pos))
