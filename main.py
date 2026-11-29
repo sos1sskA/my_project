@@ -97,16 +97,15 @@ while running:
 
     dt = clock.tick(60) / 1000  # секунды между кадрами
 
-    mx, my = pygame.mouse.get_pos()
-    mouse = pygame.Vector2(mx, my)
-
     # угол от башни к мыши
-    direction = mouse - CENTER
-    if direction.length() > 0:
-        direction = direction.normalize()
-    else:
-        direction = pygame.Vector2(1, 0)
-    angle_deg = math.degrees(math.atan2(direction.y, direction.x))
+    if not game_over:
+        mx, my = pygame.mouse.get_pos()
+        direction = pygame.Vector2(mx, my) - CENTER
+        if direction.length() > 0:
+            direction = direction.normalize()
+        else:
+            direction = pygame.Vector2(1, 0)
+        angle_deg = math.degrees(math.atan2(direction.y, direction.x))
 
     shot_timer = max(0, shot_timer - dt)
     if not game_over and shot_timer == 0 and pygame.mouse.get_pressed()[0]:
