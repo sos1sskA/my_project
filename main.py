@@ -153,7 +153,7 @@ while running:
     rotated = pygame.transform.rotate(tower_img, -angle_deg)
     screen.blit(rotated, rotated.get_rect(center=CENTER))
 
-    screen.blit(font.render(f"Score: {score}", False, TEXT_COLOR, (4, 4)))
+    screen.blit(font.render(f"Score: {score}", False, TEXT_COLOR), (4, 4))
     if game_over:
         text = big_font.render("GAME OVER", False, GAME_OVER_COLOR)
         screen.blit(text, text.get_rect(center=(W // 2, 100)))
