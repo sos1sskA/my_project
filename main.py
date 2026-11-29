@@ -66,3 +66,21 @@ class Tank:
     def draw(self, surf):
         image = self.frames[self.frame_index]
         surf.blit(image, image.get_rect(center=self.pos))
+
+
+class Bullet:
+    def __init__(self, pos, direction, angle_deg):
+        self.pos = pygame.Vector2(pos)
+        self.vel = direction * BULLET_SPEED
+        # пуля поворачивается по направлению полёта
+        self.image = pygame.transform.rotate(bullet_img, -angle_deg)
+
+    def update(self, dt):
+        self.pos += self.vel * dt
+
+    def off_screen(self):
+        return not (-40 < self.pos.x < W + 40 and -40 < self.pos.y < H + 40)
+
+    def draw(self, surf):
+        surf.blit(self.image, self.image.get_rect(center=self.pos))
+
