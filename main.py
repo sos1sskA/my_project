@@ -1,26 +1,18 @@
 import math
 import random
 import pygame
+from settings import *
 
 pygame.init()
 
 screen = pygame.display.set_mode((0, 0), pygame.FULLSCREEN)
+pygame.display.set_caption(CAPTION)
 W, H = screen.get_size()
 clock = pygame.time.Clock()
-font = pygame.font.SysFont('consolas', 40)
-big_font = pygame.font.SysFont('consolas', 90, bold=True)
+font = pygame.font.SysFont(FONT_NAME, FONT_SIZE)
+big_font = pygame.font.SysFont(FONT_NAME, BIG_FONT_SIZE, bold=True)
 
 CENTER = pygame.Vector2(W / 2, H / 2)
-
-TANK_SIZE = (150, 150)
-TOWER_SIZE = (250, 250)
-BULLET_SIZE = (200,200)
-MUZZLE_DIST = 48            # расстояние от центра до конца ствола
-ANIM_DELAY = 0.2            # через сколько секунд переключается кадр танка
-SHOT_COOLDOWN = 0.15        # секунд между выстрелами
-BULLET_SPEED = 900
-shot_timer = 0.0
-
 
 def load_image(name, size=None):
     img = pygame.image.load(name).convert_alpha()
@@ -29,23 +21,22 @@ def load_image(name, size=None):
     return img
 
 
-tower_img = load_image("tower.png", TOWER_SIZE)
-bullet_img = load_image("bullet.png", BULLET_SIZE)
+tower_img = load_image(TOWER_IMAGE, TOWER_SIZE)
+bullet_img = load_image(BULLET_IMAGE, BULLET_SIZE)
 
 # кадры анимации для каждого цвета
-TANK_COLORS = ["red", "blue", "green", "yellow"]
 tank_frames = {
-    color: [load_image(f"{color}_tank1.png", TANK_SIZE),
-            load_image(f"{color}_tank2.png", TANK_SIZE)]
+    color: [load_image(TANK_IMAGE_TEMPLATE.format(color=color, frame=1),, TANK_SIZE),
+            load_image(TANK_IMAGE_TEMPLATE.format(color=color, frame=2), TANK_SIZE)]
     for color in TANK_COLORS
 }
 
 class Tank:
     def __init__(self):
         angle = random.uniform(0, 2 * math.pi)
-        radius = 1100
+        radius = math.hypot(W, H) / 2 + SPAWN_MARGIN
         self.pos = CENTER + pygame.Vector2(math.cos(angle), math.sin(angle)) * radius
-        speed = random.uniform(100, 150)
+        speed = random.uniform(TANK_SPEED_MIN, TANK_SPEED_MAX)
         self.vel = (CENTER - self.pos).normalize() * speed
 
         # выбор цвета танка и направление к башне
@@ -79,7 +70,8 @@ class Bullet:
         self.pos += self.vel * dt
 
     def off_screen(self):
-        return not (-40 < self.pos.x < W + 40 and -40 < self.pos.y < H + 40)
+        m = BULLET_OFFSCREEN_MARGIN
+        return not (-m < self.pos.x < W + m and -m < self.pos.y < H + m)
 
     def draw(self, surf):
         surf.blit(self.image, self.image.get_rect(center=self.pos))
@@ -89,7 +81,10 @@ tanks, bullets = [], []
 score = 0
 game_over = False
 spawn_timer = 0.0
-spawn_delay = 2
+spawn_delay = START_SPAWN_DELAY
+shot_timer = 0.0
+direction = pygame.Vector2(1, 0)
+angle_deg = 0
 
 running = True
 while running:
@@ -125,7 +120,7 @@ while running:
         if spawn_timer >= spawn_delay:
             spawn_timer = 0
             tanks.append(Tank())
-            spawn_delay = max(0.4, spawn_delay - 0.02)  # постепенно сложнее
+            spawn_delay = max(MIN_SPAWN_DELAY, spawn_delay - SPAWN_DELAY_STEP)  # постепенно сложнее
 
         for t in tanks:
             t.update(dt)
@@ -135,7 +130,7 @@ while running:
         # попадания
         for b in bullets[:]:
             for t in tanks[:]:
-                if b.pos.distance_to(t.pos) < 28:
+                if b.pos.distance_to(t.pos) < HIT_RADIUS:
                     bullets.remove(b)
                     tanks.remove(t)
                     score += 1
@@ -143,14 +138,13 @@ while running:
 
         # танк доехал до башни
         for t in tanks[:]:
-            if t.pos.distance_to(CENTER) < 180:
-                tanks.remove(t)
+            if t.pos.distance_to(CENTER) < TOWER_HIT_RADIUS:
                 game_over = True
 
         bullets = [b for b in bullets if not b.off_screen()]
 
     # отрисовка
-    screen.fill((134, 163, 118))
+    screen.fill((BACKGROUND_COLOR))
     for t in tanks:
         t.draw(screen)
     for b in bullets:
@@ -160,9 +154,9 @@ while running:
     rotated = pygame.transform.rotate(tower_img, -angle_deg)
     screen.blit(rotated, rotated.get_rect(center=CENTER))
 
-    screen.blit(font.render(f"Score: {score}", False, (255, 255, 255)), (4, 4))
+    screen.blit(font.render(f"Score: {score}", False, TEXT_COLOR, (4, 4))
     if game_over:
-        text = big_font.render("GAME OVER", False, (255, 90, 90))
+        text = big_font.render("GAME OVER", False, GAME_OVER_COLOR)
         screen.blit(text, text.get_rect(center=(W // 2, 100)))
 
     pygame.display.flip()
