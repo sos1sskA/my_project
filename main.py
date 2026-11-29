@@ -26,7 +26,7 @@ bullet_img = load_image(BULLET_IMAGE, BULLET_SIZE)
 
 # кадры анимации для каждого цвета
 tank_frames = {
-    color: [load_image(TANK_IMAGE_TEMPLATE.format(color=color, frame=1),, TANK_SIZE),
+    color: [load_image(TANK_IMAGE_TEMPLATE.format(color=color, frame=1), TANK_SIZE),
             load_image(TANK_IMAGE_TEMPLATE.format(color=color, frame=2), TANK_SIZE)]
     for color in TANK_COLORS
 }
