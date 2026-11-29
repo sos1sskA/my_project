@@ -15,7 +15,7 @@ big_font = pygame.font.SysFont(FONT_NAME, BIG_FONT_SIZE, bold=True)
 CENTER = pygame.Vector2(W / 2, H / 2)
 
 def load_image(name, size=None):
-    img = pygame.image.load(name).convert_alpha()
+    img = pygame.image.load(f"{ASSETS_DIR}/{name}").convert_alpha()
     if size:
         img = pygame.transform.scale(img, size)
     return img
