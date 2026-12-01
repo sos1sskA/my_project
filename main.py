@@ -127,7 +127,7 @@ while running:
         if event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
             running = False
 
-    dt = FPS / 1000  # секунды между кадрами
+    dt = clock.tick(60) / 1000  # секунды между кадрами
 
     # угол от башни к мыши
     if not game_over:
