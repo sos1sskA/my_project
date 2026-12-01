@@ -200,7 +200,7 @@ while running:
     for t in tanks:
         t.draw(screen)
     for f in fake_tanks:
-        f.draw(dt)
+        f.draw(screen)
     for b in bullets:
         b.draw(screen)
 
