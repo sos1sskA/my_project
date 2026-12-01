@@ -127,7 +127,7 @@ while running:
         if event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
             running = False
 
-    dt = clock.tick(60) / 1000  # секунды между кадрами
+    dt = FPS / 1000  # секунды между кадрами
 
     # угол от башни к мыши
     if not game_over:
@@ -155,9 +155,9 @@ while running:
             probability = random.random()
             if probability > fake_chance:
                 tanks.append(Tank())
-                spawn_delay = max(MIN_SPAWN_DELAY, spawn_delay - SPAWN_DELAY_STEP)  # постепенно сложнее
             else: 
                 fake_tanks.append(FakeTank())
+            spawn_delay = max(MIN_SPAWN_DELAY, spawn_delay - SPAWN_DELAY_STEP)  # постепенно сложнее
 
         for t in tanks:
             t.update(dt)
