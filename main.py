@@ -177,7 +177,7 @@ while running:
 
         for b in bullets[:]:
             for f in fake_tanks[:]:
-                if b.pos.distance_to(t.pos) < HIT_RADIUS:
+                if b.pos.distance_to(f.pos) < HIT_RADIUS:
                     bullets.remove(b)
                     fake_tanks.remove(f)
                     game_over = True
@@ -190,7 +190,7 @@ while running:
                 game_over = True
 
         for f in fake_tanks[:]:
-            if t.pos.distance_to(CENTER) < TOWER_HIT_RADIUS:
+            if f.pos.distance_to(CENTER) < TOWER_HIT_RADIUS:
                 fake_tanks.remove(f)
 
         bullets = [b for b in bullets if not b.off_screen()]
@@ -200,7 +200,7 @@ while running:
     for t in tanks:
         t.draw(screen)
     for f in fake_tanks:
-            f.update(dt)
+            f.draw(dt)
     for b in bullets:
         b.draw(screen)
 
