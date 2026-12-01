@@ -17,6 +17,7 @@ BULLET_IMAGE = "bullet.png"
 TANK_COLORS = ["red", "blue", "green", "yellow"]
 # для танка собирается имя вида red_tank1.png, red_tank2.png
 TANK_IMAGE_TEMPLATE = "{color}_tank{frame}.png"
+FAKE_TANK_IMAGE_TEMPLATE = "fake_{color}_tank{frame}.png"
 
 TANK_SIZE = (150, 150)
 TOWER_SIZE = (250, 250)
@@ -38,6 +39,8 @@ SPAWN_MARGIN = 120          # насколько далеко за краем э
 START_SPAWN_DELAY = 2.0
 MIN_SPAWN_DELAY = 0.4
 SPAWN_DELAY_STEP = 0.02     # на сколько ускоряется спавн после каждого танка
+CHANCE_STEP = 0.01          # шанс появления фейкового танка увеличивается
+MAX_CHANCE = 0.5
 
 # ---------- Столкновения ----------
 HIT_RADIUS = 60             # попадание пули по танку
