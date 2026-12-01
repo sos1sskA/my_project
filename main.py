@@ -31,6 +31,12 @@ tank_frames = {
     for color in TANK_COLORS
 }
 
+fake_tank_frames = {
+    color: [load_image(FAKE_TANK_IMAGE_TEMPLATE.format(color=color, frame=1), TANK_SIZE),
+            load_image(FAKE_TANK_IMAGE_TEMPLATE.format(color=color, frame=2), TANK_SIZE)]
+    for color in TANK_COLORS
+}
+
 class Tank:
     def __init__(self):
         angle = random.uniform(0, 2 * math.pi)
@@ -46,6 +52,31 @@ class Tank:
 
         self.frame_index = 0
         self.anim_timer = random.uniform(0, ANIM_DELAY)  # чтобы танки не мигали синхронно
+
+    def update(self, dt):
+        self.pos += self.vel * dt
+        self.anim_timer += dt
+        if self.anim_timer >= ANIM_DELAY:
+            self.anim_timer -= ANIM_DELAY
+            self.frame_index = (self.frame_index + 1) % len(self.frames)
+
+    def draw(self, surf):
+        image = self.frames[self.frame_index]
+        surf.blit(image, image.get_rect(center=self.pos))
+
+
+class FakeTank:
+    def __init__(self):
+        angle = random.uniform(0, 2 * math.pi)
+        radius = math.hypot(W, H) / 2 + SPAWN_MARGIN
+        self.pos = CENTER + pygame.Vector2(math.cos(angle), math.sin(angle)) * radius
+        speed = random.uniform(TANK_SPEED_MIN, TANK_SPEED_MAX)
+        self.vel = (CENTER - self.pos).normalize() * speed
+        deg = math.degrees(angle) + 180
+        color = random.choice(TANK_COLORS)
+        self.frames = [pygame.transform.rotate(f, -deg) for f in fake_tank_frames[color]]
+        self.frame_index = 0
+        self.anim_timer = random.uniform(0, ANIM_DELAY) 
 
     def update(self, dt):
         self.pos += self.vel * dt
@@ -77,7 +108,7 @@ class Bullet:
         surf.blit(self.image, self.image.get_rect(center=self.pos))
 
 
-tanks, bullets = [], []
+tanks, fake_tanks, bullets = [], [], []
 score = 0
 game_over = False
 spawn_timer = 0.0
@@ -85,6 +116,7 @@ spawn_delay = START_SPAWN_DELAY
 shot_timer = 0.0
 direction = pygame.Vector2(1, 0)
 angle_deg = 0
+fake_chance = 0.1
 
 running = True
 while running:
@@ -107,22 +139,30 @@ while running:
             direction = pygame.Vector2(1, 0)
         angle_deg = math.degrees(math.atan2(direction.y, direction.x))
 
+    # стрельба из башни
     shot_timer = max(0, shot_timer - dt)
     if not game_over and shot_timer == 0 and pygame.mouse.get_pressed()[0]:
         muzzle = CENTER + direction * MUZZLE_DIST
         bullets.append(Bullet(muzzle, direction, angle_deg))
         shot_timer = SHOT_COOLDOWN
 
+    # спавн танков
     if not game_over:
-        # спавн танков
         spawn_timer += dt
         if spawn_timer >= spawn_delay:
             spawn_timer = 0
-            tanks.append(Tank())
+            fake_chance = min(fake_chance + CHANCE_STEP, MAX_CHANCE)
+            probability = random.random()
+            if probability > fake_chance:
+                tanks.append(Tank())
+            else: 
+                fake_tanks.append(FakeTank())
             spawn_delay = max(MIN_SPAWN_DELAY, spawn_delay - SPAWN_DELAY_STEP)  # постепенно сложнее
 
         for t in tanks:
             t.update(dt)
+        for f in fake_tanks:
+            f.update(dt)
         for b in bullets:
             b.update(dt)
 
@@ -135,10 +175,23 @@ while running:
                     score += 1
                     break
 
+        for b in bullets[:]:
+            for f in fake_tanks[:]:
+                if b.pos.distance_to(f.pos) < HIT_RADIUS:
+                    bullets.remove(b)
+                    fake_tanks.remove(f)
+                    game_over = True
+                    break
+
+        
         # танк доехал до башни
         for t in tanks[:]:
             if t.pos.distance_to(CENTER) < TOWER_HIT_RADIUS:
                 game_over = True
+
+        for f in fake_tanks[:]:
+            if f.pos.distance_to(CENTER) < TOWER_HIT_RADIUS:
+                fake_tanks.remove(f)
 
         bullets = [b for b in bullets if not b.off_screen()]
 
@@ -146,6 +199,8 @@ while running:
     screen.fill((BACKGROUND_COLOR))
     for t in tanks:
         t.draw(screen)
+    for f in fake_tanks:
+        f.draw(screen)
     for b in bullets:
         b.draw(screen)
 
