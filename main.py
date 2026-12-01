@@ -152,7 +152,7 @@ while running:
         if spawn_timer >= spawn_delay:
             spawn_timer = 0
             fake_chance = min(fake_chance + CHANCE_STEP, MAX_CHANCE)
-            probability = random()
+            probability = random.random()
             if probability > fake_chance:
                 tanks.append(Tank())
                 spawn_delay = max(MIN_SPAWN_DELAY, spawn_delay - SPAWN_DELAY_STEP)  # постепенно сложнее
