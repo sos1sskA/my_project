@@ -14,6 +14,21 @@ big_font = pygame.font.SysFont(FONT_NAME, BIG_FONT_SIZE, bold=True)
 
 CENTER = pygame.Vector2(W / 2, H / 2)
 
+BUTTON_W, BUTTON_H = 400, 80
+restart_rect = pygame.Rect(0, 0, BUTTON_W, BUTTON_H)
+restart_rect.center = (W // 2, H // 2 + 220)
+quit_rect = pygame.Rect(0, 0, BUTTON_W, BUTTON_H)
+quit_rect.center = (W // 2, H // 2 + 330)
+
+
+def draw_button(rect, label):
+    hover = rect.collidepoint(pygame.mouse.get_pos())
+    color = (90, 90, 90) if hover else (50, 50, 50)
+    pygame.draw.rect(screen, color, rect, border_radius=12)
+    text = font.render(label, False, (255, 255, 255))
+    screen.blit(text, text.get_rect(center=rect.center))
+
+
 def load_image(name, size=None):
     img = pygame.image.load(f"{ASSETS_DIR}/{name}").convert_alpha()
     if size:
@@ -118,6 +133,20 @@ direction = pygame.Vector2(1, 0)
 angle_deg = 0
 fake_chance = 0.1
 
+
+def reset_game():
+    global score, game_over, spawn_timer, spawn_delay, shot_timer, fake_chance
+    tanks.clear()
+    fake_tanks.clear()
+    bullets.clear()
+    score = 0
+    game_over = False
+    spawn_timer = 0.0
+    spawn_delay = START_SPAWN_DELAY
+    shot_timer = SHOT_COOLDOWN
+    fake_chance = 0.1
+
+
 running = True
 while running:
 
@@ -126,6 +155,11 @@ while running:
             running = False
         if event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
             running = False
+        if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1 and game_over:
+            if restart_rect.collidepoint(event.pos):
+                reset_game()
+            elif quit_rect.collidepoint(event.pos):
+                running = False
 
     dt = clock.tick(60) / 1000  # секунды между кадрами
 
@@ -212,6 +246,8 @@ while running:
     if game_over:
         text = big_font.render("GAME OVER", False, GAME_OVER_COLOR)
         screen.blit(text, text.get_rect(center=(W // 2, 100)))
+        draw_button(restart_rect, "Играть заново")
+        draw_button(quit_rect, "Выйти из игры")
 
     pygame.display.flip()
 
