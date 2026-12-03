@@ -5,22 +5,29 @@ from settings import *
 
 pygame.init()
 
+# задание окна
 screen = pygame.display.set_mode((0, 0), pygame.FULLSCREEN)
 pygame.display.set_caption(CAPTION)
 W, H = screen.get_size()
+
+# таймер
 clock = pygame.time.Clock()
+
+# шрифты
 font = pygame.font.SysFont(FONT_NAME, FONT_SIZE)
 big_font = pygame.font.SysFont(FONT_NAME, BIG_FONT_SIZE, bold=True)
 
+# центр экрана
 CENTER = pygame.Vector2(W / 2, H / 2)
 
-BUTTON_W, BUTTON_H = 400, 80
+# создание кнопок
 restart_rect = pygame.Rect(0, 0, BUTTON_W, BUTTON_H)
 restart_rect.center = (W // 2, H // 2 + 220)
 quit_rect = pygame.Rect(0, 0, BUTTON_W, BUTTON_H)
 quit_rect.center = (W // 2, H // 2 + 330)
 
 
+# отрисовка кнопок
 def draw_button(rect, label):
     hover = rect.collidepoint(pygame.mouse.get_pos())
     color = (90, 90, 90) if hover else (50, 50, 50)
@@ -29,6 +36,7 @@ def draw_button(rect, label):
     screen.blit(text, text.get_rect(center=rect.center))
 
 
+# загрузка изображений из папки
 def load_image(name, size=None):
     img = pygame.image.load(f"{ASSETS_DIR}/{name}").convert_alpha()
     if size:
@@ -36,16 +44,18 @@ def load_image(name, size=None):
     return img
 
 
+# загрузка изображений для башни и пуль
 tower_img = load_image(TOWER_IMAGE, TOWER_SIZE)
 bullet_img = load_image(BULLET_IMAGE, BULLET_SIZE)
 
-# кадры анимации для каждого цвета
+# кадры анимации танков для каждого цвета
 tank_frames = {
     color: [load_image(TANK_IMAGE_TEMPLATE.format(color=color, frame=1), TANK_SIZE),
             load_image(TANK_IMAGE_TEMPLATE.format(color=color, frame=2), TANK_SIZE)]
     for color in TANK_COLORS
 }
 
+# анимации для фейковых танков
 fake_tank_frames = {
     color: [load_image(FAKE_TANK_IMAGE_TEMPLATE.format(color=color, frame=1), TANK_SIZE),
             load_image(FAKE_TANK_IMAGE_TEMPLATE.format(color=color, frame=2), TANK_SIZE)]
@@ -53,11 +63,12 @@ fake_tank_frames = {
 }
 
 class Tank:
+    '''Класс танков'''
     def __init__(self):
         angle = random.uniform(0, 2 * math.pi)
         radius = math.hypot(W, H) / 2 + SPAWN_MARGIN
-        self.pos = CENTER + pygame.Vector2(math.cos(angle), math.sin(angle)) * radius
-        speed = random.uniform(TANK_SPEED_MIN, TANK_SPEED_MAX)
+        self.pos = CENTER + pygame.Vector2(math.cos(angle), math.sin(angle)) * radius    #местоположение танка
+        speed = random.uniform(TANK_SPEED_MIN, TANK_SPEED_MAX)    # скорость танка
         self.vel = (CENTER - self.pos).normalize() * speed
 
         # выбор цвета танка и направление к башне
@@ -69,6 +80,7 @@ class Tank:
         self.anim_timer = random.uniform(0, ANIM_DELAY)  # чтобы танки не мигали синхронно
 
     def update(self, dt):
+        '''Движение танка и анимация'''
         self.pos += self.vel * dt
         self.anim_timer += dt
         if self.anim_timer >= ANIM_DELAY:
@@ -76,11 +88,13 @@ class Tank:
             self.frame_index = (self.frame_index + 1) % len(self.frames)
 
     def draw(self, surf):
+        '''Отрисовка танка'''
         image = self.frames[self.frame_index]
         surf.blit(image, image.get_rect(center=self.pos))
 
 
 class FakeTank:
+    '''Класс фейковых танков'''
     def __init__(self):
         angle = random.uniform(0, 2 * math.pi)
         radius = math.hypot(W, H) / 2 + SPAWN_MARGIN
@@ -106,6 +120,7 @@ class FakeTank:
 
 
 class Bullet:
+    '''Класс пуль'''
     def __init__(self, pos, direction, angle_deg):
         self.pos = pygame.Vector2(pos)
         self.vel = direction * BULLET_SPEED
@@ -134,6 +149,7 @@ angle_deg = 0
 fake_chance = 0.1
 
 
+# сброс игры
 def reset_game():
     global score, game_over, spawn_timer, spawn_delay, shot_timer, fake_chance
     tanks.clear()
@@ -150,6 +166,7 @@ def reset_game():
 running = True
 while running:
 
+    # выход из игры и кнопки
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
             running = False
@@ -161,7 +178,8 @@ while running:
             elif quit_rect.collidepoint(event.pos):
                 running = False
 
-    dt = clock.tick(60) / 1000  # секунды между кадрами
+    # секунды между кадрами
+    dt = clock.tick(60) / 1000 
 
     # угол от башни к мыши
     if not game_over:
@@ -193,6 +211,7 @@ while running:
                 fake_tanks.append(FakeTank())
             spawn_delay = max(MIN_SPAWN_DELAY, spawn_delay - SPAWN_DELAY_STEP)  # постепенно сложнее
 
+        # движение танков и пуль
         for t in tanks:
             t.update(dt)
         for f in fake_tanks:
@@ -209,6 +228,7 @@ while running:
                     score += 1
                     break
 
+        # попадание по фейковому танку
         for b in bullets[:]:
             for f in fake_tanks[:]:
                 if b.pos.distance_to(f.pos) < HIT_RADIUS:
@@ -217,19 +237,20 @@ while running:
                     game_over = True
                     break
 
-        
-        # танк доехал до башни
+        # обычный танк доехал до башни
         for t in tanks[:]:
             if t.pos.distance_to(CENTER) < TOWER_HIT_RADIUS:
                 game_over = True
 
+        # фейковый танк доехал до башни
         for f in fake_tanks[:]:
             if f.pos.distance_to(CENTER) < TOWER_HIT_RADIUS:
                 fake_tanks.remove(f)
 
+        # список пуль, которые на экране, для экономии ресурсов
         bullets = [b for b in bullets if not b.off_screen()]
 
-    # отрисовка
+    # отрисовка фона и спрайтов
     screen.fill((BACKGROUND_COLOR))
     for t in tanks:
         t.draw(screen)
@@ -242,7 +263,10 @@ while running:
     rotated = pygame.transform.rotate(tower_img, -angle_deg)
     screen.blit(rotated, rotated.get_rect(center=CENTER))
 
+    # отрисовка счёта игры
     screen.blit(font.render(f"Score: {score}", False, TEXT_COLOR), (4, 4))
+
+    # конец игры
     if game_over:
         text = big_font.render("GAME OVER", False, GAME_OVER_COLOR)
         screen.blit(text, text.get_rect(center=(W // 2, 100)))
