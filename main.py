@@ -109,7 +109,7 @@ class FakeTank:
         self.vel = (CENTER - self.pos).normalize() * speed
         deg = math.degrees(angle) + 180
         self.color = random.choice(TANK_COLORS)
-        self.frames = [pygame.transform.rotate(f, -deg) for f in fake_tank_frames[color]]
+        self.frames = [pygame.transform.rotate(f, -deg) for f in fake_tank_frames[self.color]]
         self.frame_index = 0
         self.anim_timer = random.uniform(0, ANIM_DELAY) 
 
