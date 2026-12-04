@@ -33,7 +33,7 @@ TANK_SPEED_MIN = 100
 TANK_SPEED_MAX = 150
 ANIM_DELAY = 0.2            # через сколько секунд переключается кадр танка
 SPAWN_MARGIN = 120          # насколько далеко за краем экрана появляются танки
-ARMORED_TANKS = [‘yellow’, ‘red’]
+ARMORED_TANKS = ["yellow", "red"]
 HEAVY_ARMOR = 2
 LIGHT_ARMOR = 1
 
