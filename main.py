@@ -73,8 +73,14 @@ class Tank:
 
         # выбор цвета танка и направление к башне
         deg = math.degrees(angle) + 180
-        color = random.choice(TANK_COLORS)
-        self.frames = [pygame.transform.rotate(f, -deg) for f in tank_frames[color]]
+        self.color = random.choice(TANK_COLORS)
+        self.frames = [pygame.transform.rotate(f, -deg) for f in tank_frames[self.color]]
+        if self.color in ARMORED_TANKS:
+            self.armor = HEAVY_ARMOR
+            self.armored = True
+        else:
+            self.armor = LIGHT_ARMOR
+            self.armored = False
 
         self.frame_index = 0
         self.anim_timer = random.uniform(0, ANIM_DELAY)  # чтобы танки не мигали синхронно
@@ -102,8 +108,8 @@ class FakeTank:
         speed = random.uniform(TANK_SPEED_MIN, TANK_SPEED_MAX)
         self.vel = (CENTER - self.pos).normalize() * speed
         deg = math.degrees(angle) + 180
-        color = random.choice(TANK_COLORS)
-        self.frames = [pygame.transform.rotate(f, -deg) for f in fake_tank_frames[color]]
+        self.color = random.choice(TANK_COLORS)
+        self.frames = [pygame.transform.rotate(f, -deg) for f in fake_tank_frames[self.color]]
         self.frame_index = 0
         self.anim_timer = random.uniform(0, ANIM_DELAY) 
 
@@ -219,14 +225,22 @@ while running:
         for b in bullets:
             b.update(dt)
 
-        # попадания
+        # попадания по обычным танкам
         for b in bullets[:]:
             for t in tanks[:]:
                 if b.pos.distance_to(t.pos) < HIT_RADIUS:
                     bullets.remove(b)
-                    tanks.remove(t)
-                    score += 1
-                    break
+                    t.armor -= 1
+                    if t.armor == 0 and t.armored == False:
+                        tanks.remove(t)
+                        score += 5
+                        break
+                    elif t.armor == 0 and t.armored == True:
+                        tanks.remove(t)
+                        score += 10
+                        break
+                    else:
+                        break
 
         # попадание по фейковому танку
         for b in bullets[:]:
