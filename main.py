@@ -249,7 +249,7 @@ while running:
         for b in bullets[:]:
             for t in tanks[:]:
                 if b.pos.distance_to(t.pos) < HIT_RADIUS:
-                bullets.remove(b)
+                    bullets.remove(b)
                     if t.take_hit():
                         tanks.remove(t)
                         score += t.reward
