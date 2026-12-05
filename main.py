@@ -66,7 +66,7 @@ fake_tank_frames = {
 tank_hit_frames = {
     color: [load_image(HITTED_TANK_IMAGE_TEMPLATE.format(color=color, frame=1), TANK_SIZE),
             load_image(HITTED_TANK_IMAGE_TEMPLATE.format(color=color, frame=2), TANK_SIZE)]
-    for color in TANK_COLORS
+    for color in HITTED_TANK_COLORS
 }
 
 class Tank:
