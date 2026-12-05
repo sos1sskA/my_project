@@ -13,7 +13,7 @@ GAME_OVER_COLOR = (255, 90, 90)
 ASSETS_DIR = "assets"
 TOWER_IMAGE = "tower.png"
 BULLET_IMAGE = "bullet.png"
-TANK_COLORS = ["blue", "green"]
+TANK_COLORS = ["blue", "green", "yellow", "red"]
 HITTED_TANK_COLORS = ["yellow", "red"]
 # для танка собирается имя вида red_tank1.png, red_tank2.png
 TANK_IMAGE_TEMPLATE = "{color}_tank{frame}.png"
