@@ -78,8 +78,8 @@ class Tank:
         speed = random.uniform(TANK_SPEED_MIN, TANK_SPEED_MAX)    # скорость танка
         self.vel = (CENTER - self.pos).normalize() * speed
         
-        hit_timer = HIT_TIMER    # таймер анимации подбития
-        self.hitted = False      # флаг подбития
+        self.hit_timer = HIT_TIMER    # таймер анимации подбития
+        self.hitted = False           # флаг подбития
 
         # выбор цвета танка и направление к башне
         deg = math.degrees(angle) + 180
