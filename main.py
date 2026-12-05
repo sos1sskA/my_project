@@ -78,13 +78,15 @@ class Tank:
         speed = random.uniform(TANK_SPEED_MIN, TANK_SPEED_MAX)    # скорость танка
         self.vel = (CENTER - self.pos).normalize() * speed
         
-        hit_timer = HIT_TIMER
+        hit_timer = HIT_TIMER    # таймер анимации подбития
+        self.hitted = False      # флаг подбития
 
         # выбор цвета танка и направление к башне
         deg = math.degrees(angle) + 180
         self.color = random.choice(TANK_COLORS)
         self.frames = [pygame.transform.rotate(f, -deg) for f in tank_frames[self.color]]
-        self.hit_frames = [pygame.transform.rotate(f, -deg) for f in tank_hit_frames[self.color]]
+        if self.hitted == True:
+            self.hit_frames = [pygame.transform.rotate(f, -deg) for f in tank_hit_frames[self.color]]
 
         # бронированный танк или нет
         if self.color in ARMORED_TANKS:
@@ -93,9 +95,6 @@ class Tank:
         else:
             self.armor = LIGHT_ARMOR
             self.armored = False
-
-         # флаг подбития
-        self.hitted = False
 
         # чтобы танки не мигали синхронно
         self.frame_index = 0
