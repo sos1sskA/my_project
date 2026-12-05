@@ -106,7 +106,7 @@ class Tank(BaseTank):
     reward = 5
 
     def __init__(self):
-        colors = [c for c in TANK_COLORS]
+        colors = [c for c in TANK_COLORS if c not in ARMORED_TANKS]
         super().__init__(random.choice(colors), tank_frames)
         self.armor = LIGHT_ARMOR
 
