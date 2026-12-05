@@ -17,6 +17,7 @@ TANK_COLORS = ["red", "blue", "green", "yellow"]
 # для танка собирается имя вида red_tank1.png, red_tank2.png
 TANK_IMAGE_TEMPLATE = "{color}_tank{frame}.png"
 FAKE_TANK_IMAGE_TEMPLATE = "fake_{color}_tank{frame}.png"
+HITTED_TANK_IMAGE_TEMPLATE = "{color}_hitted_tank{frame}.png"
 
 TANK_SIZE = (150, 150)
 TOWER_SIZE = (250, 250)
