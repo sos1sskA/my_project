@@ -13,10 +13,12 @@ GAME_OVER_COLOR = (255, 90, 90)
 ASSETS_DIR = "assets"
 TOWER_IMAGE = "tower.png"
 BULLET_IMAGE = "bullet.png"
-TANK_COLORS = ["red", "blue", "green", "yellow"]
+TANK_COLORS = ["blue", "green", "yellow", "red"]
+HITTED_TANK_COLORS = ["yellow", "red"]
 # для танка собирается имя вида red_tank1.png, red_tank2.png
 TANK_IMAGE_TEMPLATE = "{color}_tank{frame}.png"
 FAKE_TANK_IMAGE_TEMPLATE = "fake_{color}_tank{frame}.png"
+HITTED_TANK_IMAGE_TEMPLATE = "{color}_hitted_tank{frame}.png"
 
 TANK_SIZE = (150, 150)
 TOWER_SIZE = (250, 250)
@@ -31,11 +33,12 @@ BULLET_OFFSCREEN_MARGIN = 40
 # ---------- Танки ----------
 TANK_SPEED_MIN = 100
 TANK_SPEED_MAX = 150
-ANIM_DELAY = 0.2            # через сколько секунд переключается кадр танка
+ANIM_DELAY = 0.1            # через сколько секунд переключается кадр танка
 SPAWN_MARGIN = 120          # насколько далеко за краем экрана появляются танки
 ARMORED_TANKS = ["yellow", "red"]
-HEAVY_ARMOR = 2
-LIGHT_ARMOR = 1
+HEAVY_ARMOR = 2             # значение брони бронированного танка
+LIGHT_ARMOR = 1             # значение брони обычного танка
+HIT_TIMER = 0.1             # время анимации подбития
 
 # ---------- Спавн и сложность ----------
 START_SPAWN_DELAY = 2.0
@@ -43,6 +46,7 @@ MIN_SPAWN_DELAY = 0.4
 SPAWN_DELAY_STEP = 0.02     # на сколько ускоряется спавн после каждого танка
 CHANCE_STEP = 0.01          # шанс появления фейкового танка увеличивается
 MAX_CHANCE = 0.5
+ARMORED_CHANCE = 0.3        # спавн бронированных танков
 
 # ---------- Столкновения ----------
 HIT_RADIUS = 60             # попадание пули по танку
