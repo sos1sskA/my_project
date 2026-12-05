@@ -85,7 +85,7 @@ class Tank:
         deg = math.degrees(angle) + 180
         self.color = random.choice(TANK_COLORS)
         if self.hitted == True:
-            self.hit_frames = [pygame.transform.rotate(f, -deg) for f in tank_hit_frames[self.color]]
+            self.tank_hit_frames = [pygame.transform.rotate(f, -deg) for f in tank_hit_frames[self.color]]
         else:
             self.frames = [pygame.transform.rotate(f, -deg) for f in tank_frames[self.color]]
 
