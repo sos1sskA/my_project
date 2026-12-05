@@ -108,14 +108,14 @@ class Tank:
             self.anim_timer -= ANIM_DELAY
             self.frame_index = (self.frame_index + 1) % len(self.frames)
         elif self.hitted == True:
-            hit_timer -= dt
+            self.hit_timer -= dt
 
     def draw(self, surf):
         '''Отрисовка танка'''
-        if self.hitted == False or hit_timer < 0:
+        if self.hitted == False or self.hit_timer < 0:
             image = self.frames[self.frame_index]
             surf.blit(image, image.get_rect(center=self.pos))
-        elif self.hitted == True and hit_timer >= 0:
+        elif self.hitted == True and self.hit_timer > 0:
             image = self.tank_hit_frames[self.frame_index]
             surf.blit(image, image.get_rect(center=self.pos))
 
