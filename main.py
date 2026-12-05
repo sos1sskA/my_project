@@ -84,9 +84,10 @@ class Tank:
         # выбор цвета танка и направление к башне
         deg = math.degrees(angle) + 180
         self.color = random.choice(TANK_COLORS)
-        self.frames = [pygame.transform.rotate(f, -deg) for f in tank_frames[self.color]]
         if self.hitted == True:
             self.hit_frames = [pygame.transform.rotate(f, -deg) for f in tank_hit_frames[self.color]]
+        else:
+            self.frames = [pygame.transform.rotate(f, -deg) for f in tank_frames[self.color]]
 
         # бронированный танк или нет
         if self.color in ARMORED_TANKS:
