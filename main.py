@@ -48,7 +48,7 @@ def load_image(name, size=None):
 tower_img = load_image(TOWER_IMAGE, TOWER_SIZE)
 bullet_img = load_image(BULLET_IMAGE, BULLET_SIZE)
 
-# кадры анимации танков для каждого цвета
+# кадры анимации обычных танков
 tank_frames = {
     color: [load_image(TANK_IMAGE_TEMPLATE.format(color=color, frame=1), TANK_SIZE),
             load_image(TANK_IMAGE_TEMPLATE.format(color=color, frame=2), TANK_SIZE)]
@@ -62,6 +62,13 @@ fake_tank_frames = {
     for color in TANK_COLORS
 }
 
+#анимации при подбитии бронированных танков
+tank_hit_frames = {
+    color: [load_image(HITTED_TANK_IMAGE_TEMPLATE.format(color=color, frame=1), TANK_SIZE),
+            load_image(HITTED_TANK_IMAGE_TEMPLATE.format(color=color, frame=2), TANK_SIZE)]
+    for color in TANK_COLORS
+}
+
 class Tank:
     '''Класс танков'''
     def __init__(self):
@@ -70,11 +77,16 @@ class Tank:
         self.pos = CENTER + pygame.Vector2(math.cos(angle), math.sin(angle)) * radius    #местоположение танка
         speed = random.uniform(TANK_SPEED_MIN, TANK_SPEED_MAX)    # скорость танка
         self.vel = (CENTER - self.pos).normalize() * speed
+        
+        hit_timer = HIT_TIMER
 
         # выбор цвета танка и направление к башне
         deg = math.degrees(angle) + 180
         self.color = random.choice(TANK_COLORS)
         self.frames = [pygame.transform.rotate(f, -deg) for f in tank_frames[self.color]]
+        self.hit_frames = [pygame.transform.rotate(f, -deg) for f in tank_hit_frames[self.color]]
+
+        # бронированный танк или нет
         if self.color in ARMORED_TANKS:
             self.armor = HEAVY_ARMOR
             self.armored = True
@@ -82,8 +94,12 @@ class Tank:
             self.armor = LIGHT_ARMOR
             self.armored = False
 
+         # флаг подбития
+        self.hitted = False
+
+        # чтобы танки не мигали синхронно
         self.frame_index = 0
-        self.anim_timer = random.uniform(0, ANIM_DELAY)  # чтобы танки не мигали синхронно
+        self.anim_timer = random.uniform(0, ANIM_DELAY)  
 
     def update(self, dt):
         '''Движение танка и анимация'''
@@ -92,11 +108,17 @@ class Tank:
         if self.anim_timer >= ANIM_DELAY:
             self.anim_timer -= ANIM_DELAY
             self.frame_index = (self.frame_index + 1) % len(self.frames)
+        elif self.hitted == True:
+            hit_timer -= dt
 
     def draw(self, surf):
         '''Отрисовка танка'''
-        image = self.frames[self.frame_index]
-        surf.blit(image, image.get_rect(center=self.pos))
+        if self.hitted == False or hit_timer <= 0:
+            image = self.frames[self.frame_index]
+            surf.blit(image, image.get_rect(center=self.pos))
+        elif self.hitted == True and hit_timer >= 0:
+            image = self.tank_hit_frames[self.frame_index]
+            surf.blit(image, image.get_rect(center=self.pos))
 
 
 class FakeTank:
@@ -240,7 +262,7 @@ while running:
                         score += 10
                         break
                     else:
-                        break
+                      t.hitted = True  
 
         # попадание по фейковому танку
         for b in bullets[:]:
