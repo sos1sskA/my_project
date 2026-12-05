@@ -112,7 +112,7 @@ class Tank:
 
     def draw(self, surf):
         '''Отрисовка танка'''
-        if self.hitted == False or hit_timer <= 0:
+        if self.hitted == False or hit_timer < 0:
             image = self.frames[self.frame_index]
             surf.blit(image, image.get_rect(center=self.pos))
         elif self.hitted == True and hit_timer >= 0:
