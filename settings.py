@@ -14,6 +14,7 @@ ASSETS_DIR = "assets"
 TOWER_IMAGE = "tower.png"
 BULLET_IMAGE = "bullet.png"
 TANK_COLORS = ["red", "blue", "green", "yellow"]
+HITTED_TANK_COLORS = ARMORED_TANKS
 # для танка собирается имя вида red_tank1.png, red_tank2.png
 TANK_IMAGE_TEMPLATE = "{color}_tank{frame}.png"
 FAKE_TANK_IMAGE_TEMPLATE = "fake_{color}_tank{frame}.png"
