@@ -85,7 +85,7 @@ class Tank:
         deg = math.degrees(angle) + 180
         self.color = random.choice(TANK_COLORS)
         if self.hitted == True:
-            self.tank_hit_frames = [pygame.transform.rotate(f, -deg) for f in tank_hit_frames[self.color]]
+            self.hit_frames = [pygame.transform.rotate(f, -deg) for f in tank_hit_frames[self.color]]
         else:
             self.frames = [pygame.transform.rotate(f, -deg) for f in tank_frames[self.color]]
 
@@ -117,7 +117,7 @@ class Tank:
             image = self.frames[self.frame_index]
             surf.blit(image, image.get_rect(center=self.pos))
         elif self.hitted == True and self.hit_timer > 0:
-            image = self.tank_hit_frames[self.frame_index]
+            image = self.hit_frames[self.frame_index]
             surf.blit(image, image.get_rect(center=self.pos))
 
 
