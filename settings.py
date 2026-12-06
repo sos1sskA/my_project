@@ -1,6 +1,6 @@
 # ---------- Окно ----------
 CAPTION = 'TOWER BLAST'
-BACKGROUND_COLOR = (134, 163, 118)
+BACKGROUND_COLOR = (255, 255, 255)
 
 # ---------- Шрифты ----------
 FONT_NAME = 'consolas'
