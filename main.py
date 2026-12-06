@@ -146,7 +146,7 @@ class FakeTank(BaseTank):
         super().__init__(random.choice(TANK_COLORS), fake_tank_frames)
 
     def take_hit(self):
-        return game_over = True
+        return True
 
 
 class Bullet:
@@ -257,6 +257,12 @@ while running:
                         tanks.remove(t)
                         score += t.reward
                 break  
+            for f in fake_tanks[:]:
+                if b.pos.distance_to(f.pos) < HIT_RADIUS:
+                    bullets.remove(b)
+                    if f.take_hit():
+                        fake_tanks.remove(t)
+                        game over = True
 
         # обычный танк доехал до башни
         for t in tanks[:]:
