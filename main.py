@@ -262,7 +262,7 @@ while running:
                     bullets.remove(b)
                     if f.take_hit():
                         fake_tanks.remove(t)
-                        game over = True
+                        game_over = True
 
         # обычный танк доехал до башни
         for t in tanks[:]:
