@@ -145,6 +145,9 @@ class FakeTank(BaseTank):
     def __init__(self):
         super().__init__(random.choice(TANK_COLORS), fake_tank_frames)
 
+    def take_hit(self):
+        return True
+
 
 class Bullet:
     '''Класс пуль'''
@@ -197,9 +200,9 @@ while running:
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
             running = False
-        if event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
+        elif event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
             running = False
-        if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1 and game_over:
+        elif event.type == pygame.MOUSEBUTTONDOWN and event.button == 1 and game_over:
             if restart_rect.collidepoint(event.pos):
                 reset_game()
             elif quit_rect.collidepoint(event.pos):
@@ -247,13 +250,24 @@ while running:
 
         # попадания по танкам
         for b in bullets[:]:
+            hit = False
             for t in tanks[:]:
                 if b.pos.distance_to(t.pos) < HIT_RADIUS:
                     bullets.remove(b)
                     if t.take_hit():
                         tanks.remove(t)
                         score += t.reward
-                break  
+                    hit = True
+                    break
+            if hit:
+                continue
+            for f in fake_tanks[:]:
+                if b.pos.distance_to(f.pos) < HIT_RADIUS:
+                    bullets.remove(b)
+                    fake_tanks.remove(f)
+                    if f.take_hit():
+                        game_over = True
+                    break
 
         # обычный танк доехал до башни
         for t in tanks[:]:
