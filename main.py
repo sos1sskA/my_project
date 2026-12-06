@@ -146,7 +146,7 @@ class FakeTank(BaseTank):
         super().__init__(random.choice(TANK_COLORS), fake_tank_frames)
 
     def take_hit(self):
-        game_over = True
+        return game_over = True
 
 
 class Bullet:
