@@ -250,20 +250,24 @@ while running:
 
         # попадания по танкам
         for b in bullets[:]:
+            hit = False
             for t in tanks[:]:
                 if b.pos.distance_to(t.pos) < HIT_RADIUS:
                     bullets.remove(b)
                     if t.take_hit():
                         tanks.remove(t)
                         score += t.reward
-                break  
+                    hit = True
+                    break
+            if hit:
+                continue
             for f in fake_tanks[:]:
                 if b.pos.distance_to(f.pos) < HIT_RADIUS:
                     bullets.remove(b)
+                    fake_tanks.remove(f)
                     if f.take_hit():
-                        fake_tanks.remove(t)
                         game_over = True
-                break
+                    break
 
         # обычный танк доехал до башни
         for t in tanks[:]:
