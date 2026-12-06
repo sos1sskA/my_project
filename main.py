@@ -200,9 +200,9 @@ while running:
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
             running = False
-        if event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
+        elif event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
             running = False
-        if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1 and game_over:
+        elif event.type == pygame.MOUSEBUTTONDOWN and event.button == 1 and game_over:
             if restart_rect.collidepoint(event.pos):
                 reset_game()
             elif quit_rect.collidepoint(event.pos):
@@ -263,6 +263,7 @@ while running:
                     if f.take_hit():
                         fake_tanks.remove(t)
                         game_over = True
+                break
 
         # обычный танк доехал до башни
         for t in tanks[:]:
